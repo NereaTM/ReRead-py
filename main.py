@@ -1,6 +1,6 @@
 import argparse
 from pathlib import Path
-from reread.epub_parser import find_package_path, read_epub_container
+from reread.epub_parser import find_package_path, read_epub_container, read_epub_package
 
 def main() -> None:
     parser = argparse.ArgumentParser(
@@ -16,10 +16,12 @@ def main() -> None:
 
     book_path = args.epub_path
 
-    container = read_epub_container(book_path)
-    
-    package_path = find_package_path(container)
-    print(package_path)
+    container_xml = read_epub_container(book_path)
+
+    package_path = find_package_path(container_xml)
+
+    package_content = read_epub_package(book_path, package_path)
+    print(package_content)
 
 if __name__ == "__main__":
     main()

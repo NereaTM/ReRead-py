@@ -22,3 +22,7 @@ def find_package_path(container_xml: str) -> str:
         raise ValueError("EPUB package reference not found")
 
     return rootfile.attrib["full-path"]
+
+def read_epub_package(epub_path: Path, package_path: str) -> bytes:
+    with ZipFile(epub_path, "r") as epub:
+        return epub.read(package_path)
