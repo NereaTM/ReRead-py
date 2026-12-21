@@ -44,3 +44,19 @@ def read_package_manifest(package_content: bytes) -> dict[str, str]:
         resources[resource_id] = resource_path
 
     return resources
+
+def read_package_spine(package_content: bytes) -> list[str]:
+    root = ElementTree.fromstring(package_content)
+    namespace = {"opf": "http://www.idpf.org/2007/opf"}
+
+    spine = root.find("opf:spine", namespace)
+
+    if spine is None:
+        raise ValueError("EPUB spine not found")
+
+    resource_ids = []
+
+    for itemref in spine.findall("opf:itemref", namespace):
+        resource_ids.append(itemref.attrib["idref"])
+
+    return resource_ids
