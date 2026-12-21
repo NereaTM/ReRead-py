@@ -1,6 +1,7 @@
 from pathlib import Path
 from zipfile import ZipFile
 from xml.etree import ElementTree
+import posixpath
 
 
 def list_epub_files(epub_path: Path) -> list[str]:
@@ -60,3 +61,8 @@ def read_package_spine(package_content: bytes) -> list[str]:
         resource_ids.append(itemref.attrib["idref"])
 
     return resource_ids
+
+def resolve_resource_path(package_path: str, resource_path: str) -> str:
+    package_directory = posixpath.dirname(package_path)
+    combined_path = posixpath.join(package_directory, resource_path)
+    return posixpath.normpath(combined_path)
