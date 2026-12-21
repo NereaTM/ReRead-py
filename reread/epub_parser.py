@@ -26,3 +26,21 @@ def find_package_path(container_xml: str) -> str:
 def read_epub_package(epub_path: Path, package_path: str) -> bytes:
     with ZipFile(epub_path, "r") as epub:
         return epub.read(package_path)
+
+def read_package_manifest(package_content: bytes) -> dict[str, str]:
+    root = ElementTree.fromstring(package_content)
+    namespace = {"opf": "http://www.idpf.org/2007/opf"}
+
+    manifest = root.find("opf:manifest", namespace)
+
+    if manifest is None:
+        raise ValueError("EPUB manifest not found")
+
+    resources = {}
+
+    for item in manifest.findall("opf:item", namespace):
+        resource_id = item.attrib["id"]
+        resource_path = item.attrib["href"]
+        resources[resource_id] = resource_path
+
+    return resources
