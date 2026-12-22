@@ -1,9 +1,9 @@
 import argparse
 from pathlib import Path
-from reread.epub_parser import find_package_path, read_epub_container, read_epub_package, read_package_manifest, read_package_spine, resolve_resource_path, read_document_text
+from reread.epub_parser import read_epub_documents
 
 def main() -> None:
-    """Recibe la ruta del EPUB y muestra un fragmento del documento"""
+    """Recibe la ruta del EPUB y muestra la longitud de texto de cada documento"""
 
     parser = argparse.ArgumentParser(
         description="Inspect the structure of an EPUB file.",
@@ -17,22 +17,10 @@ def main() -> None:
     args = parser.parse_args()
 
     book_path = args.epub_path
+    documents = read_epub_documents(book_path)
 
-    container_xml = read_epub_container(book_path)
-
-    package_path = find_package_path(container_xml)
-
-    package_content = read_epub_package(book_path, package_path)
-    
-    resources = read_package_manifest(package_content)
-    resource_ids = read_package_spine(package_content)
-
-    resource_id = resource_ids[1]
-    resource_path = resources[resource_id]
-    document_path = resolve_resource_path(package_path, resource_path)
-
-    document_text = read_document_text(book_path, document_path)
-    print(document_text[:500])
+    for document in documents:
+        print(f"{document['path']}: {len(document['text'])} caracteres")
 
 if __name__ == "__main__":
     main()

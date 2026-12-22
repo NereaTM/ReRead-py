@@ -93,7 +93,33 @@ def read_document_text(epub_path: Path, document_path: str) -> str:
 
 def resolve_resource_path(package_path: str, resource_path: str) -> str:
     """Resuelve la ruta de un recurso respecto a la carpeta del OPF"""
-    
+
     package_directory = posixpath.dirname(package_path)
     combined_path = posixpath.join(package_directory, resource_path)
     return posixpath.normpath(combined_path)
+
+def read_epub_documents(epub_path: Path) -> list[dict[str, str]]:
+    """Obtiene los documentos del EPUB con su referencia y texto en orden"""
+
+    container_xml = read_epub_container(epub_path)
+    package_path = find_package_path(container_xml)
+    package_content = read_epub_package(epub_path, package_path)
+
+    resources = read_package_manifest(package_content)
+    resource_ids = read_package_spine(package_content)
+
+    documents = []
+
+    for resource_id in resource_ids:
+        resource_path = resources[resource_id]
+        document_path = resolve_resource_path(package_path, resource_path)
+        document_text = read_document_text(epub_path, document_path)
+
+        document = {
+            "resource_id": resource_id,
+            "path": document_path,
+            "text": document_text,
+        }
+        documents.append(document)
+
+    return documents
