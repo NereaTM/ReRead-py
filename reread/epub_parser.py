@@ -62,6 +62,21 @@ def read_package_spine(package_content: bytes) -> list[str]:
 
     return resource_ids
 
+def read_document_text(epub_path: Path, document_path: str) -> str:
+    with ZipFile(epub_path, "r") as epub:
+        document_content = epub.read(document_path)
+
+    root = ElementTree.fromstring(document_content)
+    namespace = {"xhtml": "http://www.w3.org/1999/xhtml"}
+
+    body = root.find("xhtml:body", namespace)
+
+    if body is None:
+        raise ValueError("XHTML body not found")
+
+    text = " ".join(body.itertext())
+    return text.strip()
+
 def resolve_resource_path(package_path: str, resource_path: str) -> str:
     package_directory = posixpath.dirname(package_path)
     combined_path = posixpath.join(package_directory, resource_path)
