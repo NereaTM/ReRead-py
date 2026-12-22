@@ -9,13 +9,15 @@ def list_epub_files(epub_path: Path) -> list[str]:
 
     with ZipFile(epub_path, "r") as epub:
         return epub.namelist()
-    
+
+
 def read_epub_container(epub_path: Path) -> str:
     """Lee container.xml y devuelve su contenido como texto"""
 
     with ZipFile(epub_path, "r") as epub:
         content = epub.read("META-INF/container.xml")
         return content.decode("utf-8")
+
 
 def find_package_path(container_xml: str) -> str:
     """Obtiene del XML del contenedor la ruta interna del OPF"""
@@ -30,11 +32,13 @@ def find_package_path(container_xml: str) -> str:
 
     return rootfile.attrib["full-path"]
 
+
 def read_epub_package(epub_path: Path, package_path: str) -> bytes:
     """Lee el OPF dentro del EPUB y devuelve sus bytes"""
 
     with ZipFile(epub_path, "r") as epub:
         return epub.read(package_path)
+
 
 def read_package_manifest(package_content: bytes) -> dict[str, str]:
     """Relaciona los identificadores del manifest con sus rutas"""
@@ -56,6 +60,7 @@ def read_package_manifest(package_content: bytes) -> dict[str, str]:
 
     return resources
 
+
 def read_package_spine(package_content: bytes) -> list[str]:
     """Obtiene los identificadores de los documentos en orden de lectura"""
 
@@ -74,6 +79,7 @@ def read_package_spine(package_content: bytes) -> list[str]:
 
     return resource_ids
 
+
 def read_document_text(epub_path: Path, document_path: str) -> str:
     """Extrae texto del cuerpo XHTML; puede devolver texto vacío"""
 
@@ -91,12 +97,14 @@ def read_document_text(epub_path: Path, document_path: str) -> str:
     text = " ".join(body.itertext())
     return text.strip()
 
+
 def resolve_resource_path(package_path: str, resource_path: str) -> str:
     """Resuelve la ruta de un recurso respecto a la carpeta del OPF"""
 
     package_directory = posixpath.dirname(package_path)
     combined_path = posixpath.join(package_directory, resource_path)
     return posixpath.normpath(combined_path)
+
 
 def read_epub_documents(epub_path: Path) -> list[dict[str, str]]:
     """Obtiene los documentos del EPUB con su referencia y texto en orden"""
