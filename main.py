@@ -3,6 +3,8 @@ from pathlib import Path
 from reread.epub_parser import find_package_path, read_epub_container, read_epub_package, read_package_manifest, read_package_spine, resolve_resource_path, read_document_text
 
 def main() -> None:
+    """Recibe la ruta del EPUB y muestra un fragmento del documento"""
+
     parser = argparse.ArgumentParser(
         description="Inspect the structure of an EPUB file.",
         epilog='Example: uv run python main.py "data/book.epub"',
