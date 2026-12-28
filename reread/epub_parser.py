@@ -112,6 +112,15 @@ def read_epub_documents(epub_path: Path) -> list[dict[str, str]]:
     container_xml = read_epub_container(epub_path)
     package_path = find_package_path(container_xml)
     package_content = read_epub_package(epub_path, package_path)
+    
+    ncx_reference = find_ncx_path(package_content)
+    ncx_path = resolve_resource_path(package_path, ncx_reference)
+
+    with ZipFile(epub_path, "r") as epub:
+        ncx_content = epub.read(ncx_path)
+
+    # Topado a 1500
+    print(ncx_content.decode("utf-8")[:1500])
 
     resources = read_package_manifest(package_content)
     resource_ids = read_package_spine(package_content)
@@ -131,3 +140,21 @@ def read_epub_documents(epub_path: Path) -> list[dict[str, str]]:
         documents.append(document)
 
     return documents
+
+
+def find_ncx_path(package_content: bytes) -> str:
+    """Obtiene la ruta relativa de la tabla de contenidos NCX"""
+
+    root = ElementTree.fromstring(package_content)
+    namespace = {"opf": "http://www.idpf.org/2007/opf"}
+
+    for item in root.findall("opf:manifest/opf:item", namespace):
+        if item.get("media-type") == "application/x-dtbncx+xml":
+            resource_path = item.get("href")
+
+            if not resource_path:
+                raise ValueError("La referencia NCX no contiene una ruta")
+
+            return resource_path
+
+    raise ValueError("No se encontró una tabla de contenidos NCX")
