@@ -1,6 +1,8 @@
 import argparse
 from pathlib import Path
+
 from reread.epub_parser import read_epub_documents
+
 
 def main() -> None:
     """Recibe la ruta del EPUB y muestra la longitud de texto de cada documento"""
@@ -21,6 +23,7 @@ def main() -> None:
 
     for document in documents:
         print(f"{document['path']}: {len(document['text'])} caracteres")
+
 
 if __name__ == "__main__":
     main()
